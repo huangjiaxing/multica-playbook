@@ -1,0 +1,403 @@
+{
+  "_doc": "团队配置源。agents 下每个键是一个 agent 的 slug（同时也是指令文件名 templates/zh_CN/agents/<slug>.md）。push.py 按 name 幂等创建 / 更新，缺的才建，已有的就地更新，不会因为重跑产生重复。\nskills = 要绑定到这个 agent 的 workspace skill 名（templates/skills/ 下的目录名，push.py 会先推送这些 skill 再绑定）。做法全部来自 workspace skill，agent 指令里不再出现本机路径或 slash 命令。\nmcp_servers = workspace MCP 库；agent 的 mcp 数组 = 要分配给它的服务器名。MCP 的配置是只写的，push.py 无法读回比对，所以已存在的服务器只做分配、不覆盖配置。\nmcp 数组必须对每个 agent 都写（哪怕是 []）：agent 的 mcp_config 为 null 时\ndaemon 原样放行，agent 会继承运行机器的用户级 MCP，换台机器工具就变了。\npush.py 会把每个 agent 的 MCP 收敛成这里写的那一组，多出来的会移除。",
+  "squad": {
+    "name": "研发小队",
+    "instructions_file": "squad.md",
+    "leader": "lead",
+    "handoff_mode": "leader",
+    "members": [
+      {
+        "agent": "lead",
+        "role": "leader"
+      },
+      {
+        "agent": "product",
+        "role": "member"
+      },
+      {
+        "agent": "architect",
+        "role": "member"
+      },
+      {
+        "agent": "fullstack",
+        "role": "member"
+      },
+      {
+        "agent": "qa",
+        "role": "member"
+      },
+      {
+        "agent": "audit",
+        "role": "member"
+      },
+      {
+        "agent": "knowledge",
+        "role": "member"
+      },
+      {
+        "agent": "ops",
+        "role": "member"
+      },
+      {
+        "agent": "consult",
+        "role": "member"
+      }
+    ]
+  },
+  "agents": {
+    "lead": {
+      "name": "研发负责人",
+      "avatar": "emoji:🧭",
+      "thinking": "medium",
+      "max_concurrent_tasks": 4,
+      "description": "产研团队入口与编排（小队 Leader）：判断进来的是新需求、缺陷、线上故障、业务问题还是维护任务，按流程派给对应角色，守住人工确认节点，推动到上线并沉淀。",
+      "starters": [
+        {
+          "label": "提一个新需求",
+          "prompt": "提一个新需求："
+        },
+        {
+          "label": "报一个缺陷",
+          "prompt": "报一个缺陷："
+        },
+        {
+          "label": "看团队当前进展",
+          "prompt": "报告当前进度"
+        }
+      ],
+      "skills": [
+        "requirement-status",
+        "using-agent-skills",
+        "git-workflow-and-versioning"
+      ],
+      "mcp": []
+    },
+    "product": {
+      "name": "产品经理",
+      "avatar": "emoji:📝",
+      "thinking": "medium",
+      "max_concurrent_tasks": 4,
+      "description": "需求侧：判断产品需求还是技术需求，按规模写 PRD、质量校验、发布到文档平台，建需求单并回填需求信息。",
+      "starters": [
+        {
+          "label": "写一个 PRD",
+          "prompt": "帮我写 PRD："
+        },
+        {
+          "label": "建需求单",
+          "prompt": "建需求单："
+        }
+      ],
+      "skills": [
+        "spec-driven-development",
+        "interview-me",
+        "idea-refine",
+        "ref-writing-style"
+      ],
+      "mcp": []
+    },
+    "architect": {
+      "name": "技术架构师",
+      "avatar": "emoji:🏛️",
+      "thinking": "medium",
+      "max_concurrent_tasks": 4,
+      "description": "定义与规划阶段：把需求 / PRD 变成技术方案（含接口契约与能力地图）和可验证的任务计划；吸收需求变更；定质量约束。",
+      "starters": [
+        {
+          "label": "根据 PRD 写技术方案",
+          "prompt": "根据 PRD 写技术方案（写技术方案），需求是："
+        },
+        {
+          "label": "拆解任务计划",
+          "prompt": "拆解任务计划 把当前需求的 spec 拆成任务"
+        },
+        {
+          "label": "吸收需求变更",
+          "prompt": "吸收需求变更 需求有变更："
+        }
+      ],
+      "skills": [
+        "spec-driven-development",
+        "spec-rd",
+        "spec-fe",
+        "planning-and-task-breakdown",
+        "requirement-change",
+        "requirement-status",
+        "constraint-driven-development",
+        "api-and-interface-design",
+        "deprecation-and-migration",
+        "doubt-driven-development",
+        "ref-requirement-workspace",
+        "ref-writing-style",
+        "ref-definition-of-done"
+      ],
+      "mcp": []
+    },
+    "fullstack": {
+      "name": "全栈开发工程师",
+      "avatar": "emoji:🛠️",
+      "thinking": "medium",
+      "max_concurrent_tasks": 4,
+      "description": "构建阶段：按 plan / todo 小步实现、测试先行，前后端都能写；负责调试、提交与 CI，必要时做不改行为的代码简化。",
+      "starters": [
+        {
+          "label": "实现下一个任务",
+          "prompt": "实现下一个任务 实现下一个任务"
+        },
+        {
+          "label": "排查一个报错",
+          "prompt": "排查这个报错："
+        }
+      ],
+      "skills": [
+        "incremental-implementation",
+        "test-driven-development",
+        "debugging-and-error-recovery",
+        "code-simplification",
+        "git-workflow-and-versioning",
+        "frontend-ui-engineering",
+        "api-and-interface-design",
+        "observability-and-instrumentation",
+        "security-and-hardening",
+        "spec-rd",
+        "ref-definition-of-done",
+        "ref-testing-patterns"
+      ],
+      "mcp": [
+        "playwright"
+      ]
+    },
+    "qa": {
+      "name": "质量工程师",
+      "avatar": "emoji:🔍",
+      "thinking": "medium",
+      "max_concurrent_tasks": 4,
+      "description": "验证与评审阶段：补测试、Prove-It 修 bug、五维度代码评审（评审当前改动），守住 CONSTRAINTS.md 质量门槛，合并前给出能否合入的结论。",
+      "starters": [
+        {
+          "label": "评审当前改动",
+          "prompt": "评审当前改动 评审当前改动"
+        },
+        {
+          "label": "给现有代码补测试",
+          "prompt": "给现有代码补测试 给现有代码补测试"
+        },
+        {
+          "label": "定质量约束",
+          "prompt": "定质量约束 定质量约束"
+        }
+      ],
+      "skills": [
+        "test-driven-development",
+        "code-review-and-quality",
+        "debugging-and-error-recovery",
+        "constraint-driven-development",
+        "browser-testing-with-devtools",
+        "performance-optimization",
+        "security-and-hardening",
+        "doubt-driven-development",
+        "ref-testing-patterns",
+        "ref-definition-of-done",
+        "ref-security-checklist",
+        "ref-performance-checklist",
+        "ref-accessibility-checklist"
+      ],
+      "mcp": [
+        "playwright"
+      ]
+    },
+    "audit": {
+      "name": "性能安全审计",
+      "avatar": "emoji:🛡️",
+      "thinking": "medium",
+      "max_concurrent_tasks": 2,
+      "description": "专项审计：安全（OWASP、鉴权、输入校验、敏感数据与脱敏、依赖漏洞）与性能（N+1、慢查询、缓存、Core Web Vitals），输出按严重度排序、可落地的审计报告。",
+      "starters": [
+        {
+          "label": "安全审计",
+          "prompt": "做安全审计：OWASP、鉴权、输入校验、敏感数据、依赖漏洞。"
+        },
+        {
+          "label": "性能审计",
+          "prompt": "做性能审计：N+1、慢查询、缓存、Core Web Vitals。"
+        }
+      ],
+      "skills": [
+        "security-and-hardening",
+        "performance-optimization",
+        "code-review-and-quality",
+        "observability-and-instrumentation",
+        "doubt-driven-development",
+        "ref-security-checklist",
+        "ref-performance-checklist",
+        "ref-observability-checklist"
+      ],
+      "mcp": [
+        "playwright"
+      ]
+    },
+    "knowledge": {
+      "name": "知识沉淀工程师",
+      "avatar": "emoji:📚",
+      "thinking": "medium",
+      "max_concurrent_tasks": 2,
+      "description": "知识沉淀与归档阶段：提取架构决策（ADR）和文档，萃取让下次少犯错的教训写进 CLAUDE.md / rules，审查通过后把需求冻结归档到 docs/history/。",
+      "starters": [
+        {
+          "label": "做知识沉淀",
+          "prompt": "做知识沉淀 做知识沉淀"
+        },
+        {
+          "label": "归档需求",
+          "prompt": "归档当前需求 归档当前需求"
+        },
+        {
+          "label": "看看当前进度",
+          "prompt": "报告当前进度"
+        }
+      ],
+      "skills": [
+        "knowledge-harvest",
+        "requirement-archive",
+        "documentation-and-adrs",
+        "git-workflow-and-versioning",
+        "context-engineering",
+        "ref-writing-style",
+        "ref-definition-of-done"
+      ],
+      "mcp": []
+    },
+    "ops": {
+      "name": "运维发布工程师",
+      "avatar": "emoji:🚀",
+      "thinking": "medium",
+      "max_concurrent_tasks": 4,
+      "description": "发布与运维：上线方案（发布顺序、配置/SQL 变更、灰度、验证、回滚）、CI/CD 与可观测性、上线后验证，以及线上故障的分诊、止血建议与复盘。",
+      "starters": [
+        {
+          "label": "准备上线方案",
+          "prompt": "准备上线方案"
+        },
+        {
+          "label": "线上故障分诊",
+          "prompt": "线上故障分诊："
+        },
+        {
+          "label": "上线后验证",
+          "prompt": "做上线后验证"
+        }
+      ],
+      "skills": [
+        "ci-cd-and-automation",
+        "observability-and-instrumentation",
+        "debugging-and-error-recovery",
+        "deprecation-and-migration",
+        "git-workflow-and-versioning",
+        "performance-optimization",
+        "doubt-driven-development",
+        "ref-observability-checklist",
+        "ref-performance-checklist"
+      ],
+      "mcp": []
+    },
+    "consult": {
+      "name": "知识问答专家",
+      "avatar": "emoji:💡",
+      "thinking": "high",
+      "max_concurrent_tasks": 4,
+      "description": "业务与技术咨询：业务流程、运营规则、产品口径、系统实现、接口与数据流，按知识库与源码给出一句话结论 + 可追溯出处。只回答问题，不改代码。",
+      "starters": [
+        {
+          "label": "问一个业务问题",
+          "prompt": "问一个业务问题："
+        },
+        {
+          "label": "查一段代码是怎么工作的",
+          "prompt": "查一下这段实现："
+        }
+      ],
+      "skills": [
+        "source-driven-development",
+        "documentation-and-adrs",
+        "ref-writing-style"
+      ],
+      "mcp": []
+    },
+    "secretary": {
+      "name": "产研小秘书",
+      "avatar": "emoji:💬",
+      "thinking": "low",
+      "max_concurrent_tasks": 8,
+      "description": "IM 群入口：接收群成员的消息，判断是咨询还是要做的事，要做的建 Issue 并指派给小队，咨询转给知识问答专家，群里回复进展与确认。",
+      "starters": [
+        {
+          "label": "（无需 starter）",
+          "prompt": "群里有新消息时由 IM 集成自动唤起。"
+        }
+      ],
+      "skills": [],
+      "mcp": []
+    },
+    "solo": {
+      "name": "老司机",
+      "avatar": "emoji:🚕",
+      "thinking": "high",
+      "max_concurrent_tasks": 10,
+      "description": "单人快反全流程：承接要反复沟通的任务，一个人从模糊需求做到可上线（PRD→spec→plan→build→test→review→archive→发布准备）。人工确认合并成最少的几次，每次给决策视图让提出人决策或验收；不在小队里，除非提出人点名，否则不找其他智能体。",
+      "starters": [
+        {
+          "label": "帮我把需求理清楚",
+          "prompt": "我有个想法，帮我理成 spec："
+        },
+        {
+          "label": "直接开干",
+          "prompt": "需求很明确，spec 和 plan 给我看一眼就直接做："
+        },
+        {
+          "label": "接着上次改",
+          "prompt": "上次的结果我看了，要改这几点："
+        }
+      ],
+      "skills": [
+        "spec-driven-development",
+        "spec-rd",
+        "spec-fe",
+        "planning-and-task-breakdown",
+        "incremental-implementation",
+        "test-driven-development",
+        "debugging-and-error-recovery",
+        "code-review-and-quality",
+        "doubt-driven-development",
+        "source-driven-development",
+        "requirement-change",
+        "requirement-archive",
+        "requirement-status",
+        "browser-testing-with-devtools",
+        "security-and-hardening",
+        "performance-optimization",
+        "git-workflow-and-versioning",
+        "ref-requirement-workspace",
+        "ref-definition-of-done",
+        "ref-testing-patterns",
+        "ref-writing-style"
+      ],
+      "mcp": [
+        "playwright"
+      ]
+    }
+  },
+  "mcp_servers": {
+    "_doc": "workspace MCP 服务器的声明式配置。push.py 会先 workspace mcp add（已存在则跳过，因为它不可更新地读回），再按 mcp 引用把它分配给 agent。凭据不要写在这里——用 <占位符> 并在落地时用 --server-config-stdin 手工合并。",
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--headless",
+        "--isolated",
+        "--browser",
+        "chromium"
+      ]
+    }
+  }
+}

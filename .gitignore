@@ -1,0 +1,7 @@
+config.local.json
+*.bak.*
+__pycache__/
+.DS_Store
+scripts/multica-sync/local_rules.json
+.gitlab/
+.github/
